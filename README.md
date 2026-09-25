@@ -1,77 +1,46 @@
 # Smart Money Analyzer
 
-## 1. Project Name
+## About
 
-Smart Money Analyzer
+Smart Money Analyzer is a simple Python project for managing personal money.
 
-## 2. Project Description
+It helps users record their income and expenses and understand where their money is going.
 
-Smart Money Analyzer is a simple personal finance application made using Python.
+## Features
 
-It runs in the terminal and helps users record their income and expenses. It also gives simple reports and analysis to help users understand how they are spending their money.
-
-It is more than just an expense tracker because it also checks budgets, shows monthly reports, and finds spending that is higher than usual.
-
-## 3. Problem It Solves
-
-A normal expense tracker mostly stores and shows transactions.
-
-This project helps the user understand their money better.
-
-It can answer questions like:
-
-- Where am I spending most of my money?
-- How much money did I earn?
-- How much did I spend?
-- How much money do I have left?
-- Did I go over my budget?
-- How much did I spend this month?
-- Which category am I spending the most on?
-- Is my spending higher than usual?
-
-## 4. Features
-
-- Add income and expense transactions
-- View all transactions
-- Delete transactions using their ID
-- Search and filter transactions
-- View total income and expenses
-- Check the remaining balance
-- Set budgets for different categories
-- Check whether a budget was exceeded
-- Generate a monthly report
-- See category-wise spending
-- See the percentage of spending in each category
+- Add income and expenses
+- View transactions
+- Delete transactions
+- Search transactions
+- Filter transactions
+- View total income
+- View total expenses
+- Check balance
+- Set category budgets
+- Check budget status
+- View monthly reports
+- Analyze spending by category
 - Find the category with the highest spending
-- Detect spending that is higher than usual
-- Handle invalid input without crashing the program
+- Find unusual spending
 
-## 5. Technologies Used
+## Technologies Used
 
-- Python 3
+- Python
 - JSON
-- `json` module
-- `os` module
-- `datetime` module
+- Python standard library
 
-No external libraries, frameworks, databases, or APIs are used.
+No external libraries or databases are used.
 
-The project stores data using JSON files.
-
-## 6. Project Structure
+## Project Structure
 
 ```text
 smart-money-analyzer/
 │
 ├── main.py
-│
 ├── data/
 │   ├── transactions.json
 │   └── budgets.json
-│
 ├── tests/
 │   └── test_transactions.py
-│
 ├── README.md
-│
 └── .gitignore
