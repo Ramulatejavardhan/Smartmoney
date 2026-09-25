@@ -8,20 +8,20 @@ It helps users record their income and expenses and understand where their money
 
 ## Features
 
-- Add income and expenses
-- View transactions
-- Delete transactions
-- Search transactions
-- Filter transactions
-- View total income
-- View total expenses
-- Check balance
-- Set category budgets
-- Check budget status
-- View monthly reports
-- Analyze spending by category
-- Find the category with the highest spending
-- Find unusual spending
+- Add income and expenses.
+- View transactions.
+- Delete transactions.
+- Search transactions.
+- Filter transactions.
+- View total income.
+- View total expenses.
+- Check balance.
+- Set category budgets.
+- Check budget status.
+- View monthly reports.
+- Analyze spending by category.
+- Find the category with the highest spending.
+- Find unusual spending.
 
 ## Technologies Used
 
