@@ -40,7 +40,4 @@ smart-money-analyzer/
 ├── data/
 │   ├── transactions.json
 │   └── budgets.json
-├── tests/
-│   └── test_transactions.py
 ├── README.md
-└── .gitignore
