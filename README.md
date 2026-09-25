@@ -33,8 +33,8 @@ No external libraries or databases are used.
 
 ## Project Structure
 
-```text
-smart-money-analyzer/
+```
+smart-money-analyzer
 │
 ├── main.py
 ├── data/
