@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% set body %}
+  <div class="error-box text-center">
+    <div class="error-code">{{ code }}</div>
+    <h1 class="h4">{{ title }}</h1>
+    <p class="text-secondary">{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to home</a>
+  </div>
+{% endset %}
+{% block content %}{{ body }}{% endblock %}
+{% block auth_content %}<div class="container py-5">{{ body }}</div>{% endblock %}

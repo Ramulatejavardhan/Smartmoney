@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button, pager %}
+{% block title %}{{ meta.plural }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ meta.plural }}</h1>
+    <p class="text-secondary mb-0">{{ pagination.total }} record{{ '' if pagination.total == 1 else 's' }}{{ ' match your filters' if has_filters }} · total <strong>{{ filtered_total|money }}</strong></p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('reports.export_csv', type=meta.name, start=filters.start, end=filters.end) }}"><i class="bi bi-download me-1"></i>Export CSV</a>
+    <a class="btn btn-primary" href="{{ url_for(meta.name ~ '.add') }}"><i class="bi bi-plus-lg me-1"></i>Add {{ meta.singular }}</a>
+  </div>
+</div>
+
+<form method="get" class="card filter-card mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-3">
+        <label class="form-label" for="q">Search</label>
+        <input class="form-control" id="q" name="q" value="{{ filters.q }}" placeholder="Title or description">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label" for="category">Category</label>
+        <select class="form-select" id="category" name="category">
+          <option value="">All</option>
+          {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == filters.category }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      {% if meta.has_payment %}
+      <div class="col-6 col-lg-2">
+        <label class="form-label" for="payment_method">Payment</label>
+        <select class="form-select" id="payment_method" name="payment_method">
+          <option value="">All</option>
+          {% for m in payment_methods %}<option value="{{ m }}" {{ 'selected' if m == filters.payment_method }}>{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="col-6 col-lg-2">
+        <label class="form-label" for="start">From</label>
+        <input class="form-control" type="date" id="start" name="start" value="{{ filters.start.isoformat() if filters.start }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label" for="end">To</label>
+        <input class="form-control" type="date" id="end" name="end" value="{{ filters.end.isoformat() if filters.end }}">
+      </div>
+      <div class="col-12 col-lg d-flex gap-2">
+        <button class="btn btn-primary flex-fill" type="submit">Apply</button>
+        {% if has_filters %}<a class="btn btn-light" href="{{ url_for(meta.name ~ '.index') }}">Clear</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card"><div class="card-body p-0">
+  {% if pagination.items %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Date</th><th>{{ meta.title_label }}</th><th>Category</th>{% if meta.has_payment %}<th>Payment</th>{% endif %}<th class="text-end">Amount</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for r in pagination.items %}
+        <tr>
+          <td class="text-nowrap">{{ r.date.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="fw-medium">{{ r.title }}</div>
+            {% if r.description %}<div class="small text-secondary text-truncate-2">{{ r.description }}</div>{% endif %}
+          </td>
+          <td><span class="badge badge-soft">{{ r.category }}</span></td>
+          {% if meta.has_payment %}<td class="text-nowrap">{{ r.payment_method }}</td>{% endif %}
+          <td class="text-end text-nowrap fw-semibold {{ 'text-success' if not meta.has_payment else '' }}">{{ r.amount|money }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-icon" href="{{ url_for(meta.name ~ '.edit', record_id=r.id) }}" title="Edit" aria-label="Edit {{ r.title }}"><i class="bi bi-pencil-square"></i></a>
+            {{ delete_button(url_for(meta.name ~ '.delete', record_id=r.id), r.title) }}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state py-5"><i class="bi {{ meta.icon }}"></i>
+      {% if has_filters %}Nothing matches those filters.{% else %}No {{ meta.plural|lower }} recorded yet.{% endif %}
+      <div class="mt-2"><a class="btn btn-primary btn-sm" href="{{ url_for(meta.name ~ '.add') }}">Add {{ meta.singular }}</a></div>
+    </div>
+  {% endif %}
+</div></div>
+{{ pager(pagination, meta.name ~ '.index') }}
+{% endblock %}

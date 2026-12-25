@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, budget_bar, delete_button %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Budgets</h1>
+    <p class="text-secondary mb-0">Monthly limits. Usage below is for {{ month_label }}.</p>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <h2 class="card-title">Set or update a budget</h2>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.category, list="budget-categories", autocomplete="off", maxlength=50, help="Leave empty for your overall monthly budget. Saving an existing category updates it.") }}
+        <datalist id="budget-categories">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+        {{ field(form.amount, inputmode="decimal") }}
+        <button class="btn btn-primary w-100" type="submit">Save budget</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <h2 class="card-title">Budget status</h2>
+      {% if status %}
+        <div class="vstack gap-4 mt-3">
+        {% for b in status %}
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <div>
+                <span class="fw-semibold">{{ b.label }}</span>
+                {% if b.state == 'exceeded' %}<span class="badge text-bg-danger ms-1">Exceeded</span>
+                {% elif b.state == 'warning' %}<span class="badge text-bg-warning ms-1">Nearly used</span>{% endif %}
+              </div>
+              <div class="text-nowrap">{{ delete_button(url_for('budgets.delete', budget_id=b.id), b.label ~ ' budget') }}</div>
+            </div>
+            {{ budget_bar(b) }}
+            <div class="d-flex justify-content-between small text-secondary mt-1">
+              <span>{{ b.spent|money }} of {{ b.budget|money }} · {{ "%.0f"|format(b.percent) }}%</span>
+              {% if b.state == 'exceeded' %}<span class="text-danger fw-semibold">Over by {{ b.over|money }}</span>
+              {% else %}<span>{{ b.remaining|money }} remaining</span>{% endif %}
+            </div>
+          </div>
+        {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-piggy-bank"></i>No budgets yet. Add one on the left.</div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

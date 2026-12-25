@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Create account{% endblock %}
+{% block auth_content %}
+<div class="auth-wrap">
+  <section class="auth-intro d-none d-lg-flex">
+    <div>
+      <div class="brand mb-5"><i class="bi bi-wallet2"></i> Smart Money Analyzer</div>
+      <h1>Your finances, in one private place.</h1>
+      <p>Each account only ever sees its own income, expenses and budgets.</p>
+    </div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="brand brand-dark d-lg-none mb-4"><i class="bi bi-wallet2"></i> Smart Money Analyzer</div>
+      <h2 class="h4 mb-1">Create your account</h2>
+      <p class="text-secondary mb-4">It takes less than a minute.</p>
+      {% include "_flashes.html" %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.name, autocomplete="name", autofocus=true) }}
+        {{ field(form.email, type="email", autocomplete="email") }}
+        {{ field(form.password, autocomplete="new-password", help="At least 8 characters.") }}
+        {{ field(form.confirm, autocomplete="new-password") }}
+        <button class="btn btn-primary w-100" type="submit">Create account</button>
+      </form>
+      <p class="text-secondary small mt-4 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

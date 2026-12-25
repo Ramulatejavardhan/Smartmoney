@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, budget_bar %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="text-secondary mb-0">Hello, {{ current_user.name.split()[0] }}. Here is where things stand for {{ d.month_label }}.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{{ url_for('expenses.add') }}"><i class="bi bi-plus-lg me-1"></i>Add expense</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('income.add') }}"><i class="bi bi-plus-lg me-1"></i>Add income</a>
+  </div>
+</div>
+
+{% for b in d.exceeded %}
+  <div class="alert alert-danger d-flex gap-2" role="alert">
+    <i class="bi bi-exclamation-octagon"></i>
+    <div><strong>{{ b.label }} exceeded.</strong> You have spent {{ b.spent|money }} against a limit of {{ b.budget|money }} this month ({{ b.over|money }} over).</div>
+  </div>
+{% endfor %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{{ stat("Total income", d.total_income|money, "bi-arrow-down-left-circle", "success") }}</div>
+  <div class="col-6 col-xl-3">{{ stat("Total expenses", d.total_expense|money, "bi-arrow-up-right-circle", "danger") }}</div>
+  <div class="col-6 col-xl-3">{{ stat("Current balance", d.balance|money, "bi-bank", "primary", "Income minus expenses") }}</div>
+  {% if d.change_percent is none %}
+    {% set change_note = "No spending last month to compare" %}
+  {% else %}
+    {% set change_note = ("%.0f%% higher" % d.change_percent if d.change_percent > 0 else "%.0f%% lower" % (d.change_percent|abs)) ~ " than last month (" ~ (d.prev_expense|money) ~ ")" %}
+  {% endif %}
+  <div class="col-6 col-xl-3">{{ stat("Spent this month", d.month_expense|money, "bi-calendar3", "teal", change_note) }}</div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="stat-label">Highest spending category · {{ d.month_label }}</div>
+      {% if d.top_category %}
+        <div class="stat-value">{{ d.top_category[0] }}</div>
+        <div class="stat-note">{{ d.top_category[1]|money }}{% if d.month_expense %} · {{ "%.0f"|format(d.top_category[1] / d.month_expense * 100) }}% of this month's spending{% endif %}</div>
+      {% else %}
+        <div class="stat-value text-secondary">None yet</div>
+        <div class="stat-note">No expenses recorded this month.</div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between">
+        <div class="stat-label">Monthly budget</div>
+        <a class="small" href="{{ url_for('budgets.index') }}">Manage</a>
+      </div>
+      {% if d.overall_budget %}
+        {% set b = d.overall_budget %}
+        <div class="stat-value">{{ "%.0f"|format(b.percent) }}% used</div>
+        {{ budget_bar(b) }}
+        <div class="stat-note mt-2">{{ b.spent|money }} of {{ b.budget|money }}
+          {% if b.state == 'exceeded' %}· <span class="text-danger fw-semibold">over by {{ b.over|money }}</span>
+          {% elif b.state == 'warning' %}· <span class="text-warning-emphasis fw-semibold">nearly used up</span>
+          {% else %}· {{ b.remaining|money }} left{% endif %}</div>
+      {% else %}
+        <div class="stat-value text-secondary">Not set</div>
+        <div class="stat-note"><a href="{{ url_for('budgets.index') }}">Set a monthly budget</a> to track how much you have left.</div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Spending by category</h2>
+      <p class="card-sub">{{ d.month_label }}</p>
+      {% if d.charts.categories['values'] %}<div class="chart-box"><canvas id="categoryChart" aria-label="Spending by category"></canvas></div>
+      {% else %}<div class="empty-state"><i class="bi bi-pie-chart"></i>No expenses this month yet.</div>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Income vs expenses</h2>
+      <p class="card-sub">Last 6 months</p>
+      {% if d.charts.monthly.income|sum or d.charts.monthly.expense|sum %}<div class="chart-box"><canvas id="monthlyChart" aria-label="Monthly income versus expenses"></canvas></div>
+      {% else %}<div class="empty-state"><i class="bi bi-bar-chart"></i>Add income or expenses to see monthly totals.</div>{% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="card-title">Spending trend</h2>
+  <p class="card-sub">Daily expenses, last 30 days</p>
+  {% if d.charts.trend['values']|sum %}<div class="chart-box chart-wide"><canvas id="trendChart" aria-label="Daily spending trend"></canvas></div>
+  {% else %}<div class="empty-state"><i class="bi bi-graph-up"></i>No expenses in the last 30 days.</div>{% endif %}
+</div></div>
+
+<div class="card"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="card-title mb-0">Recent transactions</h2>
+    <a class="small" href="{{ url_for('reports.export_csv') }}"><i class="bi bi-download me-1"></i>Export CSV</a>
+  </div>
+  {% if d.recent %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Date</th><th>Title</th><th>Category</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+        {% for t in d.recent %}
+          <tr>
+            <td class="text-nowrap">{{ t.date.strftime('%d %b %Y') }}</td>
+            <td>{{ t.title }}</td>
+            <td><span class="badge badge-soft">{{ t.category }}</span></td>
+            <td class="text-end text-nowrap fw-semibold {{ 'text-success' if t.kind == 'income' else 'text-danger' }}">{{ '+' if t.kind == 'income' else '−' }}{{ t.amount|money }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><i class="bi bi-receipt"></i>No transactions yet. Add your first expense or income to get started.</div>
+  {% endif %}
+</div></div>
+
+<script type="application/json" id="chart-data">{{ d.charts|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
